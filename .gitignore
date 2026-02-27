@@ -1,0 +1,26 @@
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# macOS system files
+.DS_Store
+
+# Generated reports (runtime output)
+security_scanner/Security_Audit_Report.pdf
+
+# IDE and editor metadata
+.vscode/
+.idea/
+*.swp
+*.swo
