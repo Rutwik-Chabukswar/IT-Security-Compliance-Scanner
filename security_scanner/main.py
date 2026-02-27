@@ -12,13 +12,16 @@ from report_generator import generate_pdf
 # ---------------------------------------------------------------------------
 # Risk scoring weights — defined as constants for easy auditability
 # ---------------------------------------------------------------------------
-_RISK_PORT_TELNET: int = 3   # Port 23  — Telnet is inherently insecure (plaintext)
-_RISK_PORT_RDP: int    = 2   # Port 3389 — RDP exposure is a common attack vector
-_RISK_WEAK_PASS: int   = 3   # Weak password is one of the top breach causes
+_RISK_PORT_TELNET: int = 4   # Port 23  — Critical (plaintext)
+_RISK_PORT_FTP: int    = 3   # Port 21  — High (often plaintext)
+_RISK_PORT_RDP: int    = 3   # Port 3389 — High (remote access)
+_RISK_PORT_SSH: int    = 2   # Port 22  — Medium (secure, but open gate)
+_RISK_WEAK_PASS: int   = 5   # Critical — triggers High risk immediately
+_RISK_MED_PASS: int    = 2   # Warning — contributes to risk
 
 _RISK_THRESHOLDS: list[tuple[int, str]] = [
-    (6, "High"),
-    (3, "Medium"),
+    (5, "High"),
+    (2, "Medium"),
     (0, "Low"),
 ]
 
@@ -49,11 +52,19 @@ def calculate_risk(open_ports: list[int], password_strength: str) -> str:
     if 23 in open_ports:
         score += _RISK_PORT_TELNET
 
+    if 21 in open_ports:
+        score += _RISK_PORT_FTP
+
     if 3389 in open_ports:
         score += _RISK_PORT_RDP
 
+    if 22 in open_ports:
+        score += _RISK_PORT_SSH
+
     if password_strength == "Weak":
         score += _RISK_WEAK_PASS
+    elif password_strength == "Medium":
+        score += _RISK_MED_PASS
 
     for min_score, level in _RISK_THRESHOLDS:
         if score >= min_score:
